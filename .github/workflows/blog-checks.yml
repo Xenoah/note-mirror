@@ -1,0 +1,39 @@
+name: Site and blog checks
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      sync_note:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: blog-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install lightweight note mirror dependencies
+        run: python -m pip install -r scripts/note-sync-requirements.txt
+      - name: Test note mirror trust boundaries
+        run: python -m unittest discover -s scripts/tests -p 'test_*.py'
+      - name: Reconcile historical note mirrors
+        if: inputs.sync_note
+        run: python scripts/sync-note.py
+      - name: Build actual Jekyll output
+        uses: actions/jekyll-build-pages@v1
+        with:
+          destination: ./_site
+      - name: Upload tested site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
