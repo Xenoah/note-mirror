@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'ja' | escape }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 記事情報は文字列として扱い、出力先でエスケープする。 -->
+  {% assign page_title = page.title | default: site.title %}
+  {% assign raw_description = page.description | default: site.description %}
+  {% capture seo_title %}{{ page_title }}{% if page.title_en %} | {{ page.title_en }}{% endif %} | Xenoah{% endcapture %}
+  {% capture meta_description %}{{ raw_description }}{% if page.description_en %} / {{ page.description_en }}{% endif %}{% endcapture %}
+  <title>{{ seo_title | strip | escape }}</title>
+  <meta name="description" content="{{ meta_description | escape }}">
+  <meta name="robots" content="{{ page.robots | default: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' | escape }}">
+  <meta name="author" content="Xenoah">
+  <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }} Blog Feed" href="{{ '/blog/feed.xml' | absolute_url | escape }}">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ seo_title | strip | escape }}">
+  <meta property="og:description" content="{{ meta_description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
+  <meta property="og:image" content="https://xenoah.github.io/file_index/xenoah_banner.png">
+  <meta name="twitter:image" content="https://xenoah.github.io/file_index/xenoah_banner.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ seo_title | strip | escape }}">
+  <meta name="twitter:description" content="{{ meta_description | escape }}">
+  <link rel="icon" href="https://xenoah.github.io/favicon.ico">
+  <link rel="stylesheet" href="{{ '/blog/assets/blog.css' | relative_url | escape }}?v={{ site.time | date: '%s' }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": {{ seo_title | strip | jsonify | replace: '<', '\u003c' }},
+    "description": {{ meta_description | jsonify | replace: '<', '\u003c' }},
+    "url": {{ page.url | absolute_url | jsonify | replace: '<', '\u003c' }},
+    "publisher": {
+      "@type": "Person",
+      "name": {{ site.author | default: site.title | jsonify | replace: '<', '\u003c' }}
+    }
+  }
+  </script>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site-navigation.js" defer></script>
+<script src="/assets/project-filter.js" defer></script>
+</head>
+<body class="site-page">
+{% include site_navigation.html %}
+<div class="site-content" id="main-content">
+  <header class="blog-header">
+    <a class="brand" href="{{ '/blog/' | relative_url | escape }}" aria-label="Blog home">
+      <img src="https://xenoah.github.io/file_index/xenoah_banner.png" alt="Xenoah" width="480" height="128">
+    </a>
+    <nav class="blog-nav" aria-label="Blog navigation">
+      <a href="{{ '/blog/' | relative_url | escape }}">Articles</a>
+      <a href="{{ '/' | relative_url | escape }}">Home</a>
+    </nav>
+  </header>
+  <main class="blog-shell">
+    <!-- 一覧など各ページ固有の本文を、この共通ヘッダーの下へ差し込む -->
+    {{ content }}
+  </main>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+layout: blog
+title: ブログと制作の記録
+title_en: Blog and Build Notes
+description: Web制作、VRChat、電子工作、日々の発見をまとめたXenoahのブログです。
+description_en: Xenoah's blog about web development, VRChat, electronics, creative processes and continuous learning.
+permalink: /blog/
+---
+{% include blog_articles.html %}
+<section class="blog-index-head">
+  <div>
+    <p class="section-label">Xenoah Journal</p>
+    <h1>つくること、遊ぶこと、日々のこと。</h1>
+    <p>WebやVRChat、ものづくりの記録を、少しずつ。</p>
+  </div>
+  <aside class="blog-index-meta" aria-label="記事数">
+    <span>{{ all_articles.size }}</span><small>Articles</small>
+  </aside>
+</section>
+<form id="articleFilters" class="article-filters" role="search" hidden>
+  <label>記事を探す<input id="articleSearch" type="search" placeholder="タイトル・本文・キーワード" autocomplete="off"></label>
+  <label>タグ<select id="articleTag"><option value="">すべてのタグ</option></select></label>
+  <button type="reset">クリア</button>
+</form>
+<p id="searchStatus" role="status" aria-live="polite" hidden></p>
+<section id="articleList" class="post-list" aria-label="記事一覧">
+  {% for article in all_articles %}
+  <article class="post-card" data-tags="{{ article.tags | jsonify | escape }}" data-search="{{ article.title | escape }} {{ article.description | escape }} {{ article.content | strip_html | strip_newlines | escape }} {{ article.tags | join: ' ' | escape }}">
+    <a href="{{ article.url | relative_url }}">
+      {% if article.image %}<span class="post-card-image"><img src="{{ article.image | relative_url | escape }}" alt="" loading="lazy" decoding="async"{% if article.image_width %} width="{{ article.image_width | escape }}" height="{{ article.image_height | escape }}"{% endif %}></span>
+      {% else %}<span class="post-card-image post-card-image-empty" aria-hidden="true"></span>{% endif %}
+      <span class="post-card-body">
+        <time datetime="{{ article.date | date: '%Y-%m-%d' }}">{{ article.date | date: '%Y.%m.%d' }}</time>
+        <h2>{{ article.title | escape }}</h2>
+        <p>{{ article.description | default: article.excerpt | strip_html | truncate: 160 | escape }}</p>
+        {% if article.tags.size > 0 %}<span class="post-tags">{% for tag in article.tags %}#{{ tag | escape }} {% endfor %}</span>{% endif %}
+      </span>
+    </a>
+  </article>
+  {% else %}<p class="empty-state">記事を準備しています。</p>{% endfor %}
+</section>
+<script src="{{ '/blog/assets/reader.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
